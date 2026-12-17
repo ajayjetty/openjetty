@@ -4,8 +4,9 @@ Thank you for being here. OpenJetty is built in the open, and it is better when 
 
 ## What you can do today
 
-There is no app source in this repo. Each app will have its own repo, with its own guide for code changes. Until an app's source opens, the most useful things are these.
+There is no app source in this repo. Each app has its own repo. These are the most useful things you can do.
 
+- **Test a project by hand.** Five are open for testing now. [HAND-TESTING.md](HAND-TESTING.md) has the exact steps.
 - **Tell me what you need.** Open an issue with the "Tell me what you need" form. Say what you are trying to build or run, in your own words.
 - **Report a problem.** If something on [openjetty.ai](https://openjetty.ai), on a live app, or on these pages is wrong or broken, open an issue with the "Report a problem" form.
 - **Fix these pages.** If you see a mistake in a document here, open a pull request. Small, clear changes are the easiest to accept.

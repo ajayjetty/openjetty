@@ -17,14 +17,14 @@ Everything on OpenJetty sits on one of two shelves.
 
 ## Where things stand today
 
-This table says what is true today. The source of the apps I build is not available to download yet. When an app's source opens, it will be linked from here. A partner project keeps its code in its own repo, under its own license.
+This table says what is true today. Five projects are open for hand testing now, and their code is linked from [HAND-TESTING.md](HAND-TESTING.md). They have not all met the Jetty Standard yet. The rest will be linked from here when their source opens. A partner project keeps its code in its own repo, under its own license.
 
 | Name | Shelf | Status | Code and license |
 |---|---|---|---|
 | The CRM you talk to | Product | Coming soon. Proven with realtors. | MIT, when it opens. |
 | Row-Bot | Product, partner project | Live at [row-bot.ai](https://row-bot.ai). | Open today in [its own repo](https://github.com/siddsachar/row-bot). Apache 2.0. |
-| Form filling | Tool | On the way. | MIT, when it opens. |
-| File reading | Tool | On the way. | MIT, when it opens. |
+| Form filling | Tool | Open for hand testing. | MIT, in [its own repo](https://github.com/ajayjetty/formfill-staging). |
+| File reading | Tool | Open for hand testing. | MIT, in [its own repo](https://github.com/ajayjetty/reader-staging). |
 
 **The CRM you talk to.** Messy files go in. Every value lands in a typed record. You ask in plain words and the answers come from stored facts.
 
@@ -78,6 +78,7 @@ Write to [hello@openjetty.ai](mailto:hello@openjetty.ai).
 |---|---|
 | [README.md](README.md) | This page |
 | [STANDARD.md](STANDARD.md) | The Jetty Standard, in full |
+| [HAND-TESTING.md](HAND-TESTING.md) | Test a project by hand, step by step |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | How we treat each other here |
 | [SECURITY.md](SECURITY.md) | How to report a security problem privately |
