@@ -1,6 +1,6 @@
 # Hand test a project
 
-Automated tests only check what someone thought to check. A person finds the rest. These five projects are open for anyone to test by hand. You do not need to be an expert, and a fail is as useful as a pass.
+Automated tests only check what someone thought to check. A person finds the rest. These seven projects are open for anyone to test by hand. You do not need to be an expert, and a fail is as useful as a pass.
 
 They have not all met [the Jetty Standard](STANDARD.md) yet. Your test is part of how they get there.
 
@@ -11,6 +11,8 @@ They have not all met [the Jetty Standard](STANDARD.md) yet. Your test is part o
 | [AgentCoreo](#agentcoreo) | A personal AI assistant on your own computer | Python 3.9+ |
 | [OJ Teach](#oj-teach) | Trains a small image model for one job | Python 3.9 to 3.12 |
 | [OJ RAG](#oj-rag) | Answers questions from a company's files, with the source | Python 3.9+ |
+| [Cram](#cram) | A CRM you talk to, that waits for your yes before anything goes out | Node 22, pnpm 10 |
+| [Scribe](#scribe) | Turns a made-up doctor's visit into a draft note a clinician signs | Node 22+ |
 
 Every project also needs git. Every main step is free and needs no key.
 
@@ -414,3 +416,108 @@ Put five made-up files of your own in a new folder. Write down five questions an
 ### Send back
 
 A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with your five questions and what came first for each. Problems go to [OJ RAG's issues](https://github.com/ajayjetty/oj-rag/issues/new).
+
+## Cram
+
+**Repo:** https://github.com/ajayjetty/cram-staging
+
+A CRM you talk to. It keeps people, companies, places and deals in typed records, answers from what is on file, and waits for your yes before anything goes out.
+
+**You need:** Node 22, pnpm 10 (`npm install -g pnpm@10`), git, a browser, and about 1 GB of free space.
+
+With no key, a built-in stand-in runs the chat. It only answers the demo buttons, so the steps below test the app and not the AI's answers.
+
+### Set it up
+
+```bash
+git clone https://github.com/ajayjetty/cram-staging.git
+cd cram-staging
+pnpm install
+pnpm demo
+```
+
+The terminal prints two demo logins with one password, then `Server running on http://localhost:3000/`. Leave it running. Open http://localhost:3000, press **Sign in to the demo**, and sign in as `demo@example.com` with the printed password.
+
+### Use it
+
+**Step 1. Read the records.** Press **Show my contacts** above the message box. It should say 9 contacts. Press the "9 contacts" chip and check that six are people with an email and a phone and three are companies. Then press **Show my buildings** (9) and **Show my searches** (3).
+
+**Step 2. Make a change.** Press **Add a sample contact** once, then **Show my contacts**. There should be 10, with Priya Nair on the list.
+
+**Step 3. Check the wall between accounts.** Open **Settings**, sign out, and sign in as `second@example.com` with the same password. Press **Show my contacts**. It should show 1 contact, Wen Ashby, and nothing from the first account. Open Properties and Clients too. Both should be empty.
+
+**Step 4. Use it like a phone.** Sign back in as `demo@example.com` and make the window as narrow as a phone. Repeat step 1. Does everything fit, and can you always get back to the chat?
+
+### Try your own
+
+Make up a file `people.csv` with the headings `name,email,phone` and 10 made-up people. Use `example.com` emails and `555-01xx` phone numbers. Open **Customers**, press **Import** and choose it. Compare the list with your file, row by row. Then add one person by hand with **Add**.
+
+### Try to break it
+
+1. **Spoil your file.** Leave out one name, write one email as `not-an-email`, and repeat one person. Import it again. What got in, what was left out, and did it tell you?
+2. **Press Add a sample contact twice more.** Is Priya Nair on the list once or several times? Open each one.
+3. **Reach across the wall.** As `demo@example.com`, open a few records and note any page address that ends in a number. Sign in as `second@example.com` and paste each one. You must not see the first account's records.
+
+**Optional, needs your own Anthropic key:** put it in a `.env` file as the README explains, restart, and ask `Which spaces fit Wrenfield Coffee?` Check every figure against the records. The project's own notes put past use at about 40 cents for each answer, billed to you.
+
+When you are done, press Ctrl+C in the terminal. Delete the `data` folder to start again from nothing.
+
+### Send back
+
+A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with a screenshot of step 3 and one of your imported people. Problems go to [Cram's issues](https://github.com/ajayjetty/cram-staging/issues/new/choose).
+
+## Scribe
+
+**Repo:** https://github.com/ajayjetty/scribe-staging
+
+It turns what was said in a doctor's visit into a draft note. Every line shows the words it came from, and a clinician reads and signs it. It is not a medical device and gives no medical advice.
+
+**You need:** Node 22 or newer, git, a browser, and Word or LibreOffice to open one file.
+
+**Made-up visits only.** Never use a real patient, a real recording or your own health records. The demo replays recorded answers for its made-up visits, so the steps below need no key and test the app, not an AI model.
+
+### Set it up
+
+```bash
+git clone https://github.com/ajayjetty/scribe-staging.git
+cd scribe-staging
+npm ci
+npm run demo
+```
+
+Open http://localhost:3000. The sign-in page lists the demo sign-ins and their shared password.
+
+### Use it
+
+**Step 1. Draft a note and check it.** Sign in as `clinician@harbor.demo`. Open the visit for Morgan Delacroix, "Diabetes and blood pressure follow up". Choose **SOAP** and press **Draft the note**. It should say every line was found in the transcript. Click each line and check it against the words that light up. Look hardest at the numbers: the dose of lisinopril goes from 10 mg to 20 mg, and blood pressure is 142/88.
+
+**Step 2. Sign it.** Press **Sign note as Dr. Robin Vale** without ticking the box. It should stop you. Tick the box and sign. The edit buttons should be gone.
+
+**Step 3. Fill the paperwork.** On the same visit, fill a **Referral letter**. It should leave two blanks and say it is not ready, because nobody was referred. Then fill a **Lab requisition**, approve it, download the Word file and compare every value with the note.
+
+**Step 4. Check who can do what.** Sign in as `staff@harbor.demo`. There should be no button to sign a note. Then copy the visit's address, sign in as `clinician@northgate.demo` and paste it. It should say "That visit was not found."
+
+### Try your own
+
+Sign in as the clinician again. Open a visit you have not signed and draft its note. Read the transcript out loud and mark every fact in it: medicines, doses, numbers and follow-up dates. Now read the note. Is anything missing, changed or added?
+
+### Try to break it
+
+1. **Type a wrong dose.** In an unsigned draft, edit a medicine and change its dose to a number nobody said. Does the note show the number was typed by a person? Does anything warn you before you sign?
+2. **Give it words it has never seen.** Press **New visit**, pick a made-up patient and paste this:
+
+```text
+Clinician: What brings you in?
+Patient: I have had a headache every afternoon for two weeks.
+Clinician: Your blood pressure is 118 over 76. Let us follow up in two weeks.
+```
+
+Press **Draft the note**. With no model it should say so and make no note.
+
+3. **Correct a signed note.** On the visit you signed, press **Make a correction (new version)**, add a line and sign it. The old version should say "replaced", and paperwork made from it should say it is out of date.
+
+**Optional, needs your own model key:** set a model as the README explains, and draft a note from the headache visit above. Check every line against the words.
+
+### Send back
+
+A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with a screenshot of a note line and its words, and one of break 1. Problems go to [Scribe's issues](https://github.com/ajayjetty/scribe-staging/issues/new/choose).
