@@ -17,7 +17,7 @@ Everything on OpenJetty sits on one of two shelves.
 
 ## Where things stand today
 
-This table says what is true today. Five projects are open for hand testing now, and their code is linked from [HAND-TESTING.md](HAND-TESTING.md). They have not all met the Jetty Standard yet. The rest will be linked from here when their source opens. A partner project keeps its code in its own repo, under its own license.
+This table says what is true today. Seven projects are open for hand testing now, and their code is linked from [HAND-TESTING.md](HAND-TESTING.md). They have not all met the Jetty Standard yet. The rest will be linked from here when their source opens. A partner project keeps its code in its own repo, under its own license.
 
 | Name | Shelf | Status | Code and license |
 |---|---|---|---|
