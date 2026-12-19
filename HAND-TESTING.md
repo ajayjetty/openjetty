@@ -1,6 +1,6 @@
 # Hand test a project
 
-Automated tests only check what someone thought to check. A person finds the rest. These ten projects are open for anyone to test by hand. You do not need to be an expert, and a fail is as useful as a pass.
+Automated tests only check what someone thought to check. A person finds the rest. These twelve projects are open for anyone to test by hand. You do not need to be an expert, and a fail is as useful as a pass.
 
 They have not all met [the Jetty Standard](STANDARD.md) yet. Your test is part of how they get there.
 
@@ -16,6 +16,8 @@ They have not all met [the Jetty Standard](STANDARD.md) yet. Your test is part o
 | [Inbox](#inbox) | A shop's chat, email and texts in one place; answers from its own articles and sends nothing without a yes | Node 22 |
 | [Correlate](#correlate) | Finds what goes along with an outcome in a business's records, and calls a link a link | Python 3.9+ |
 | [OJ Research](#oj-research) | A practical guide to building AI systems, with small starter programs that run | Python 3.9+ |
+| [Reconciliation](#reconciliation) | Matches a bank statement to a ledger and lists every mismatch with its file and line | Node 22.18+ |
+| [Three-way match](#three-way-match) | Matches invoices to orders and receipts and lists every mismatch for a person | Python 3.9+ |
 
 Every project also needs git. Every main step is free and needs no key.
 
@@ -713,3 +715,122 @@ python3 -c "from ojstarters.metrics import auc; print(auc([1, 1, 1], [0.2, 0.5, 
 ### Send back
 
 A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with your plan and your five dataset checks. A wrong fact or a dead link goes to [OJ Research's issues](https://github.com/ajayjetty/oj-research-staging/issues/new/choose).
+
+## Reconciliation
+
+**Repo:** https://github.com/ajayjetty/oj-recon
+
+It matches a bank statement to a ledger and lists every mismatch with the file and line it came from: what is in the bank and not the ledger, what is in the ledger and not the bank, what matched with a fee taken off, and what a person needs to choose. All the money math is plain code in cents. It posts nothing to any ledger.
+
+**You need:** Node 22.18 or newer, git and a browser. No key: the model is optional and every step below runs with it off.
+
+### Set it up
+
+```bash
+git clone https://github.com/ajayjetty/oj-recon.git
+cd oj-recon
+npm install
+npm test
+```
+
+The tests should end with `pass 13` and `fail 0`.
+
+### Use it
+
+**Step 1. Reconcile the demo files.**
+
+```bash
+node src/cli.ts --bank data/demo/bank.csv --ledger data/demo/ledger.csv --settings data/demo/settings.json --out out/demo
+```
+
+It should say: 21 matched groups; 4 bank only, 3 ledger only, 3 with a difference, 3 for review, 0 rows not read. Totals check holds.
+
+**Step 2. Read the report.** Open `out/demo/report.md`. Pick two lines from each section and find them in `data/demo/bank.csv` and `data/demo/ledger.csv` by the line number it gives. Is each one really what the report says? Check one "with a difference" by hand: bank amount minus ledger amount.
+
+**Step 3. Use the page.**
+
+```bash
+npm run demo
+```
+
+Open http://127.0.0.1:4317/ and press Reconcile. The numbers should match step 1.
+
+### Try your own
+
+Copy the two demo files. In your copies, plant 10 problems and write them down first: a bank line with no ledger entry, a ledger entry with no bank line, a bank fee taken off a payment, one payment split across two ledger entries, a payment and its return, a date two days off, and so on. Run it on your copies with `--out out/mine`. Count how many of your 10 it found, how many it put in the wrong section, and anything it flagged that you did not plant.
+
+### Try to break it
+
+Each one should give a short, clear message and no long error.
+
+1. **A bank file with only the header row.** What does it say about the missing bank lines?
+2. **A row it cannot read.** Add a line to your bank copy with a date like `31/02/2026` and the amount `abc`. Does it list the row and say why?
+3. **A file that is not there.** Point `--bank` at a file name that does not exist.
+4. **The wrong file.** Point `--bank` at a text file with one word in it.
+5. **Two currencies.** Change one ledger entry's currency to EUR. It must not match it to a USD bank line.
+
+### Send back
+
+A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with your 10 planted problems and what it found for each. Problems go to [Reconciliation's issues](https://github.com/ajayjetty/oj-recon/issues/new).
+
+## Three-way match
+
+**Repo:** https://github.com/ajayjetty/oj-threewaymatch
+
+It matches supplier invoices to purchase orders and goods receipts, and lists every mismatch for a person to review: price, quantity, missing receipt, duplicate invoice, wrong tax, totals that do not add up, items not on the order. Each mismatch cites the file and line it came from. It pays nothing and approves nothing.
+
+**You need:** Python 3.9 or newer, git and a browser. No key: every step below runs without the model. With the model off, it matches the spreadsheet invoices and sends the printed (text) invoices to a person.
+
+### Set it up
+
+```bash
+git clone https://github.com/ajayjetty/oj-threewaymatch.git
+cd oj-threewaymatch
+python3 -m unittest discover tests
+```
+
+It should say `Ran 21 tests` and `OK`.
+
+### Use it
+
+**Step 1. Check the matching against the answer key.** This uses the answer key's readings of every document, so it needs no model.
+
+```bash
+python3 -m tri eval --set heldout --reader key
+```
+
+It should say: 19 invoices, 6 clear; found 16 of 16, false 0; duplicates 2 of 2.
+
+**Step 2. Run it with the model off.**
+
+```bash
+python3 -m tri match data/sets/heldout --reader off --out out/off
+```
+
+It should say 19 invoices, 1 clear. Open `out/off/report.md`. For each mismatch on the spreadsheet invoices, open the file and line it cites in `data/sets/heldout` (`invoices_edi.csv`, `pos.csv`, `receipts.csv`, `suppliers.csv`) and check it by hand. Each printed invoice should say it needs a person because the model is off.
+
+**Step 3. Use the page.**
+
+```bash
+python3 -m tri serve
+```
+
+Open http://127.0.0.1:8785/ and press Match. With the development set and the answer key it should say 13 of 13 mismatches found, 0 listed wrongly, 4 of 4 clean invoices clear.
+
+### Try your own
+
+Copy `data/sets/heldout` to a new folder. In your copy of `invoices_edi.csv`, plant 10 problems and write them down first: a higher price than the order, more units than were received, a line for an item not on the order, the same invoice twice, a total that does not add up, a wrong supplier tax id, and so on. Run `match` on your folder with `--reader off --out out/mine`. Count how many it found, how many it named wrongly, and anything it flagged that you did not plant.
+
+### Try to break it
+
+Each one should give a short, clear message and no long error.
+
+1. **A folder that is not there.** Run `match` on a folder name that does not exist. Does it tell you?
+2. **No invoices.** In your copy, keep only the header row of `invoices_edi.csv` and delete the `invoices` folder.
+3. **A number it cannot read.** Change one quantity in `invoices_edi.csv` to `abc`. Does it name the line and send it to a person?
+4. **A unit with no conversion.** Bill in a unit that is not in `item_units.csv`. It must not guess.
+5. **Another currency.** Change one invoice's currency to EUR. It must list it, not convert it.
+
+### Send back
+
+A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with your 10 planted problems and what it found for each. Problems go to [Three-way match's issues](https://github.com/ajayjetty/oj-threewaymatch/issues/new).
