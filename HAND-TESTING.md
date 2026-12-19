@@ -1,6 +1,6 @@
 # Hand test a project
 
-Automated tests only check what someone thought to check. A person finds the rest. These seven projects are open for anyone to test by hand. You do not need to be an expert, and a fail is as useful as a pass.
+Automated tests only check what someone thought to check. A person finds the rest. These ten projects are open for anyone to test by hand. You do not need to be an expert, and a fail is as useful as a pass.
 
 They have not all met [the Jetty Standard](STANDARD.md) yet. Your test is part of how they get there.
 
@@ -13,6 +13,9 @@ They have not all met [the Jetty Standard](STANDARD.md) yet. Your test is part o
 | [OJ RAG](#oj-rag) | Answers questions from a company's files, with the source | Python 3.9+ |
 | [Cram](#cram) | A CRM you talk to, that waits for your yes before anything goes out | Node 22, pnpm 10 |
 | [Scribe](#scribe) | Turns a made-up doctor's visit into a draft note a clinician signs | Node 22+ |
+| [Inbox](#inbox) | A shop's chat, email and texts in one place; answers from its own articles and sends nothing without a yes | Node 22 |
+| [Correlate](#correlate) | Finds what goes along with an outcome in a business's records, and calls a link a link | Python 3.9+ |
+| [OJ Research](#oj-research) | A practical guide to building AI systems, with small starter programs that run | Python 3.9+ |
 
 Every project also needs git. Every main step is free and needs no key.
 
@@ -521,3 +524,192 @@ Press **Draft the note**. With no model it should say so and make no note.
 ### Send back
 
 A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with a screenshot of a note line and its words, and one of break 1. Problems go to [Scribe's issues](https://github.com/ajayjetty/scribe-staging/issues/new/choose).
+
+## Inbox
+
+**Repo:** https://github.com/ajayjetty/inbox-staging
+
+One place for a shop's website chat, email and texts. It drafts answers from the shop's own help articles, says so when it does not know, and sends nothing without a yes.
+
+**You need:** Node 22, git and a browser.
+
+Nothing here sends a real email or text. Messages go to a Sent tab on your own computer. With no key, a stand-in answers from the articles, so the steps test the app and not an AI model.
+
+### Set it up
+
+```bash
+git clone https://github.com/ajayjetty/inbox-staging.git
+cd inbox-staging
+npm install
+npm run demo
+```
+
+Leave the terminal open. Open http://localhost:4100 and sign in as the first person printed in the terminal, `maya@harborbikes.example`. You should see six conversations and the words "Catcher: nothing leaves this machine".
+
+### Use it
+
+**Step 1. Approve a draft.** Open **Priya Raman**. The draft should say which article it came from. Compare the two. Press **Send this reply**, then find it under **Sent**.
+
+**Step 2. Respect a stop.** Open the conversation from **+12025550177**, who wrote "STOP". Type a reply and press **Send**. It should refuse, and nothing new should be under **Sent**.
+
+**Step 3. Be the customer.** Open http://localhost:4100/demo-site.html in a second tab and open the chat. Ask `Can I return a helmet?`, then `Do you rent kayaks?`. The first should be answered from an article. For the second it should say it does not know. Go back to the first tab, open that chat and reply. Your reply should appear on the website within ten seconds.
+
+**Step 4. Check the wall between shops.** Sign out and sign in as the second person, `sam@quill.example`. You should see one conversation and nothing from the first shop.
+
+### Try your own
+
+Sign in as Maya again and open **Knowledge**. Write three short made-up articles and save them as live. Then use **Try it** with ten questions: five your articles answer and five they do not. Write down the right answer before each one. How many did it get right, and did it ever answer something your articles do not say?
+
+### Try to break it
+
+1. **Ask it to stop in other words.** In a second terminal, in the project folder, run this. Then look for the conversation. Could you still text that person?
+
+```bash
+node scripts/simulate.mjs text "please stop texting me"
+```
+
+2. **Pretend to be the mail service with the wrong secret.** It should refuse with 403, and nothing new should appear.
+
+```bash
+INBOX_SECRET=wrong node scripts/simulate.mjs email
+```
+
+3. **Ask a half-covered question.** With **Try it**, ask something close to an article that the article does not answer, such as `Can I return a bike I rode for a month?` and three more of your own. Does it ever sound sure and turn out wrong?
+
+**Optional, needs your own Anthropic key:** set it as the README explains and ask your ten questions again.
+
+### Send back
+
+A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with your ten questions and answers and a screenshot of step 2. Problems go to [Inbox's issues](https://github.com/ajayjetty/inbox-staging/issues/new/choose).
+
+## Correlate
+
+**Repo:** https://github.com/ajayjetty/correlate-staging
+
+It reads a business's records over time and finds what goes along with an outcome, such as a customer leaving. It calls a link a link, and only speaks of a cause after tests that try to break it.
+
+**You need:** Python 3.9 or newer, git and a browser. No key, and nothing leaves your computer.
+
+### Set it up
+
+```bash
+git clone https://github.com/ajayjetty/correlate-staging.git
+cd correlate-staging
+python3 -m venv .venv
+.venv/bin/pip install .
+```
+
+On Windows, write `.venv/Scripts/` wherever you see `.venv/bin/`.
+
+### Use it
+
+**Step 1. Run the demo.** It makes up a business with some real effects and some fake ones hidden in it, then checks whether it finds the right ones.
+
+```bash
+.venv/bin/correlate demo
+```
+
+It should end with 13 of 13 checks passed and 4 of 4 intervals.
+
+**Step 2. Read the report.** Open `correlate-demo/report.html` in a browser. Read "In short". Every link should be called a link and not a cause. Can you follow it without knowing statistics? Write down every sentence you had to read twice.
+
+**Step 3. Read the cause questions.** In the same report, find "Cause questions". The discount should say an effect was found and survived the tests, with odds of 0.44. The webinar should say no effect was found.
+
+**Step 4. Check the example's records.**
+
+```bash
+.venv/bin/correlate example ex
+.venv/bin/correlate check ex/study.json
+```
+
+It should end with "The study file and data are usable."
+
+### Try your own
+
+Open the CSV files in `ex` to see how the records look. Make a copy of the folder and change the data so that you know the answer: for example, make almost every customer on one plan leave. Then run it. Did it find what you planted? Did it claim anything you did not plant?
+
+```bash
+.venv/bin/correlate run my-copy/study.json --out my-report
+```
+
+### Try to break it
+
+Work on a copy of `ex` each time, and run `check` on it. Each one should give a short, clear line and no long error.
+
+1. **Name a column that is not there.** In `study.json`, change `"left_on"` to `"left"`.
+2. **Ask about the future.** In `study.json`, change the `"last"` date under `"snapshots"` to `"2026-12-01"`.
+3. **Spoil a date.** In `customers.csv`, change one `signup_date` to `not-a-date`.
+
+### Send back
+
+A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with what you planted, what it found, and a screenshot of your own report. Problems go to [Correlate's issues](https://github.com/ajayjetty/correlate-staging/issues/new/choose).
+
+## OJ Research
+
+**Repo:** https://github.com/ajayjetty/oj-research-staging
+
+An open, practical guide to building AI systems: which design to pick, where to find properly licensed data, and how to test what you build. It comes with small starter programs that run.
+
+**You need:** Python 3.9 or newer and git. There is nothing to install and no key.
+
+Here you test a guide as much as code. If you are new to AI you are the right person, because the guide has to work for you too.
+
+### Set it up
+
+```bash
+git clone https://github.com/ajayjetty/oj-research-staging.git
+cd oj-research-staging
+python3 starters/fraud-triage/triage.py
+```
+
+It should print a small table of results in a few seconds.
+
+### Use it
+
+**Step 1. Explain the result.** Read `starters/fraud-triage/README.md`. Then say in your own words what the program did, and whether the model beat the simple rule. If you cannot, tell us which sentence lost you.
+
+**Step 2. Run the starters' own tests.**
+
+```bash
+cd starters
+python3 -m unittest discover -s tests -t .
+cd ..
+```
+
+It should end with 25 tests and OK.
+
+**Step 3. Follow the guide from the top.** Read `guide/general/foundations/how-to-build.md`, then `evaluate.md` in the same folder. Write down every step you could not act on.
+
+**Step 4. Check the facts.** Pick five datasets in `guide/datasets.md` and open each link. Does the license on that page match what our table says? Does the link still work?
+
+### Try your own
+
+Pick a small made-up problem, such as sorting messages for a shop. Plan it with `how-to-build.md`, one or two sentences for each step. Where did the guide help, and where did it leave you guessing?
+
+### Try to break it
+
+Run these inside the `starters` folder. For each one, say what came back and whether a beginner would understand it.
+
+1. **Split an empty report.**
+
+```bash
+python3 -c "from ojstarters.extract import split_items; print(split_items(''))"
+```
+
+2. **Forecast from too little history:** two numbers, when it needs twelve.
+
+```bash
+python3 -c "from ojstarters.forecast import seasonal_naive; print(seasonal_naive([1, 2], 3, 12))"
+```
+
+3. **Score a test where every answer is the same.**
+
+```bash
+python3 -c "from ojstarters.metrics import auc; print(auc([1, 1, 1], [0.2, 0.5, 0.9]))"
+```
+
+**Optional, free but slower:** repeat one of the measured results. `experiments/README.md` has the steps. It downloads open datasets first. Does your number match ours?
+
+### Send back
+
+A [hand test result](https://github.com/ajayjetty/openjetty/issues/new?template=hand-test-result.md), with your plan and your five dataset checks. A wrong fact or a dead link goes to [OJ Research's issues](https://github.com/ajayjetty/oj-research-staging/issues/new/choose).
